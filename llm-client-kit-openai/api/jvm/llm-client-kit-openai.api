@@ -44,3 +44,10 @@ public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIImageClient : 
 	public fun generateImages (Lio/github/ronjunevaldoz/llmclient/ImageGenerationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIResponsesClient : io/github/ronjunevaldoz/llmclient/LlmClient {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun chat (Lio/github/ronjunevaldoz/llmclient/ChatRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun chatStream (Lio/github/ronjunevaldoz/llmclient/ChatRequest;)Lkotlinx/coroutines/flow/Flow;
+}
+
