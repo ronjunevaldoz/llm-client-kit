@@ -33,6 +33,19 @@ public class OpenAIClient(
     private val httpClient: HttpClient = createLlmHttpClient(),
 ) : LlmClient,
     ModelListingClient {
+    /** Factory helpers for building [OpenAIClient] instances against OpenAI-compatible servers. */
+    public companion object {
+        /**
+         * Builds an [OpenAIClient] pointed at a local Ollama instance's OpenAI-compatible
+         * endpoint. Ollama accepts any non-empty bearer token, so [apiKey] is a placeholder.
+         */
+        public fun ollama(
+            baseUrl: String = "http://localhost:11434/v1",
+            apiKey: String = "ollama",
+            httpClient: HttpClient = createLlmHttpClient(),
+        ): OpenAIClient = OpenAIClient(apiKey = apiKey, baseUrl = baseUrl, httpClient = httpClient)
+    }
+
     override suspend fun listModels(): List<ModelInfo> =
         runCatching {
             val response =

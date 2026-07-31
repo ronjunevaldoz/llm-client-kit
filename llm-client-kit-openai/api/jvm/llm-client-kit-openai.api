@@ -15,11 +15,17 @@ public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIBatchClient : 
 }
 
 public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIClient : io/github/ronjunevaldoz/llmclient/LlmClient, io/github/ronjunevaldoz/llmclient/ModelListingClient {
+	public static final field Companion Lio/github/ronjunevaldoz/llmclient/openai/OpenAIClient$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun chat (Lio/github/ronjunevaldoz/llmclient/ChatRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun chatStream (Lio/github/ronjunevaldoz/llmclient/ChatRequest;)Lkotlinx/coroutines/flow/Flow;
 	public fun listModels (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIClient$Companion {
+	public final fun ollama (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)Lio/github/ronjunevaldoz/llmclient/openai/OpenAIClient;
+	public static synthetic fun ollama$default (Lio/github/ronjunevaldoz/llmclient/openai/OpenAIClient$Companion;Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/openai/OpenAIClient;
 }
 
 public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIEmbeddingClient : io/github/ronjunevaldoz/llmclient/EmbeddingClient {
