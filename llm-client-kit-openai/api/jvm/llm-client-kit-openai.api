@@ -1,3 +1,10 @@
+public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIAudioClient : io/github/ronjunevaldoz/llmclient/AudioClient {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun synthesizeSpeech (Lio/github/ronjunevaldoz/llmclient/SpeechRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun transcribe (Lio/github/ronjunevaldoz/llmclient/TranscriptionRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIClient : io/github/ronjunevaldoz/llmclient/LlmClient, io/github/ronjunevaldoz/llmclient/ModelListingClient {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
