@@ -1,0 +1,120 @@
+package io.github.ronjunevaldoz.llmclient.openai
+
+import io.github.ronjunevaldoz.llmclient.ChatRequest
+import io.github.ronjunevaldoz.llmclient.ChatResponse
+import io.github.ronjunevaldoz.llmclient.LlmClient
+import io.github.ronjunevaldoz.llmclient.LlmError
+import io.github.ronjunevaldoz.llmclient.LlmMessage
+import io.github.ronjunevaldoz.llmclient.LlmRole
+import io.github.ronjunevaldoz.llmclient.StreamChunk
+import io.github.ronjunevaldoz.llmclient.Usage
+import io.github.ronjunevaldoz.llmclient.network.createLlmHttpClient
+import io.github.ronjunevaldoz.llmclient.network.sseDataPayloads
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.post
+import io.ktor.client.request.preparePost
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import io.ktor.utils.io.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.Json
+
+/** [LlmClient] backed by OpenAI's official chat completions REST API. */
+public class OpenAIClient(
+    private val apiKey: String,
+    private val baseUrl: String = "https://api.openai.com/v1",
+    private val httpClient: HttpClient = createLlmHttpClient(),
+) : LlmClient {
+    override suspend fun chat(request: ChatRequest): ChatResponse =
+        runCatching {
+            val response =
+                httpClient.post("$baseUrl/chat/completions") {
+                    bearerAuth(apiKey)
+                    contentType(ContentType.Application.Json)
+                    setBody(request.toDto(stream = false))
+                }
+            if (!response.status.isSuccess()) {
+                throw LlmError.ApiError(response.status.value, response.bodyAsText())
+            }
+            response.body<OpenAIChatResponseDto>().toChatResponse()
+        }.getOrElse { throwable ->
+            throw throwable.toLlmError()
+        }
+
+    override fun chatStream(request: ChatRequest): Flow<StreamChunk> =
+        flow {
+            httpClient
+                .preparePost("$baseUrl/chat/completions") {
+                    bearerAuth(apiKey)
+                    contentType(ContentType.Application.Json)
+                    setBody(request.toDto(stream = true))
+                }.execute { response ->
+                    if (!response.status.isSuccess()) {
+                        throw LlmError.ApiError(response.status.value, response.bodyAsText())
+                    }
+                    sseDataPayloads(response.bodyAsChannel()).collect { payload ->
+                        if (payload == "[DONE]") {
+                            emit(StreamChunk(delta = "", done = true))
+                        } else {
+                            val chunk = Json.decodeFromString<OpenAIChatResponseDto>(payload)
+                            val delta = chunk.choices.firstOrNull()?.delta?.content
+                            if (!delta.isNullOrEmpty()) {
+                                emit(StreamChunk(delta = delta, done = false))
+                            }
+                        }
+                    }
+                }
+        }
+}
+
+private fun ChatRequest.toDto(stream: Boolean) =
+    OpenAIChatRequestDto(
+        model = model,
+        messages = messages.map { OpenAIMessageDto(role = it.role.toDto(), content = it.content) },
+        temperature = temperature,
+        max_tokens = maxTokens,
+        stream = stream,
+    )
+
+private fun LlmRole.toDto(): String =
+    when (this) {
+        LlmRole.SYSTEM -> "system"
+        LlmRole.USER -> "user"
+        LlmRole.ASSISTANT -> "assistant"
+    }
+
+private fun String.toLlmRole(): LlmRole =
+    when (this) {
+        "system" -> LlmRole.SYSTEM
+        "assistant" -> LlmRole.ASSISTANT
+        else -> LlmRole.USER
+    }
+
+private fun OpenAIChatResponseDto.toChatResponse(): ChatResponse {
+    val choice = choices.firstOrNull() ?: throw LlmError.ApiError(200, "OpenAI response had no choices")
+    val message = choice.message ?: throw LlmError.ApiError(200, "OpenAI response had no message")
+    return ChatResponse(
+        id = id,
+        model = model,
+        message = LlmMessage(role = message.role.toLlmRole(), content = message.content),
+        usage = usage?.let { Usage(it.prompt_tokens, it.completion_tokens, it.total_tokens) },
+    )
+}
+
+private fun Throwable.toLlmError(): LlmError =
+    when (this) {
+        is LlmError -> this
+        is CancellationException -> throw this
+        is ClientRequestException -> LlmError.ApiError(response.status.value, message)
+        is ServerResponseException -> LlmError.ApiError(response.status.value, message)
+        else -> LlmError.NetworkError(this)
+    }
