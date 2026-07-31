@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 
+private val streamEventJson = Json { ignoreUnknownKeys = true }
+
 /**
  * [LlmClient] backed by OpenAI's Responses API (`/v1/responses`) — the successor to Chat
  * Completions. Supports text and tool calling; vision content parts are not mapped.
@@ -59,7 +61,7 @@ public class OpenAIResponsesClient(
                     sseDataPayloads(response.bodyAsChannel()).collect { payload ->
                         val event =
                             runCatching {
-                                Json.decodeFromString<OpenAIResponsesStreamEventDto>(
+                                streamEventJson.decodeFromString<OpenAIResponsesStreamEventDto>(
                                     payload,
                                 )
                             }.getOrNull()

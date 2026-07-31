@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 
+private val streamChunkJson = Json { ignoreUnknownKeys = true }
+
 /** [LlmClient] backed by OpenAI's official chat completions REST API. */
 public class OpenAIClient(
     private val apiKey: String,
@@ -93,7 +95,7 @@ public class OpenAIClient(
                         if (payload == "[DONE]") {
                             emit(StreamChunk(delta = "", done = true))
                         } else {
-                            val chunk = Json.decodeFromString<OpenAIChatResponseDto>(payload)
+                            val chunk = streamChunkJson.decodeFromString<OpenAIChatResponseDto>(payload)
                             val delta = chunk.choices.firstOrNull()?.delta
                             val content = delta?.content
                             if (!content.isNullOrEmpty()) {

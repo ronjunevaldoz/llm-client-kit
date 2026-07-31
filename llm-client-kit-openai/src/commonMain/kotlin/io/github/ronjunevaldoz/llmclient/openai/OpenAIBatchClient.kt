@@ -24,6 +24,7 @@ import kotlinx.serialization.json.put
 
 private const val CHAT_ENDPOINT = "/v1/chat/completions"
 private const val DEFAULT_COMPLETION_WINDOW = "24h"
+private val batchResultJson = Json { ignoreUnknownKeys = true }
 
 /** [BatchClient] backed by OpenAI's official batch REST API — chat completions only. */
 public class OpenAIBatchClient(
@@ -93,7 +94,7 @@ public class OpenAIBatchClient(
         return content
             .lineSequence()
             .filter { it.isNotBlank() }
-            .map { Json.decodeFromString<OpenAIBatchResultLineDto>(it).toBatchResultItem() }
+            .map { batchResultJson.decodeFromString<OpenAIBatchResultLineDto>(it).toBatchResultItem() }
             .toList()
     }
 
