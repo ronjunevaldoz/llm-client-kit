@@ -1,17 +1,21 @@
 public final class io/github/ronjunevaldoz/llmclient/ChatRequest {
-	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;Ljava/util/List;Lio/github/ronjunevaldoz/llmclient/ToolChoice;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;Ljava/util/List;Lio/github/ronjunevaldoz/llmclient/ToolChoice;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Ljava/lang/Double;
 	public final fun component4 ()Ljava/lang/Integer;
-	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;)Lio/github/ronjunevaldoz/llmclient/ChatRequest;
-	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/ChatRequest;Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/ChatRequest;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Lio/github/ronjunevaldoz/llmclient/ToolChoice;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;Ljava/util/List;Lio/github/ronjunevaldoz/llmclient/ToolChoice;)Lio/github/ronjunevaldoz/llmclient/ChatRequest;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/ChatRequest;Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;Ljava/util/List;Lio/github/ronjunevaldoz/llmclient/ToolChoice;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/ChatRequest;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMaxTokens ()Ljava/lang/Integer;
 	public final fun getMessages ()Ljava/util/List;
 	public final fun getModel ()Ljava/lang/String;
 	public final fun getTemperature ()Ljava/lang/Double;
+	public final fun getToolChoice ()Lio/github/ronjunevaldoz/llmclient/ToolChoice;
+	public final fun getTools ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -58,14 +62,19 @@ public final class io/github/ronjunevaldoz/llmclient/LlmError$SerializationError
 }
 
 public final class io/github/ronjunevaldoz/llmclient/LlmMessage {
-	public fun <init> (Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;)V
+	public fun <init> (Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/ronjunevaldoz/llmclient/LlmRole;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/LlmMessage;
-	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/LlmMessage;Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/LlmMessage;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/LlmMessage;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/LlmMessage;Lio/github/ronjunevaldoz/llmclient/LlmRole;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/LlmMessage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContent ()Ljava/lang/String;
 	public final fun getRole ()Lio/github/ronjunevaldoz/llmclient/LlmRole;
+	public final fun getToolCallId ()Ljava/lang/String;
+	public final fun getToolCalls ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -73,6 +82,7 @@ public final class io/github/ronjunevaldoz/llmclient/LlmMessage {
 public final class io/github/ronjunevaldoz/llmclient/LlmRole : java/lang/Enum {
 	public static final field ASSISTANT Lio/github/ronjunevaldoz/llmclient/LlmRole;
 	public static final field SYSTEM Lio/github/ronjunevaldoz/llmclient/LlmRole;
+	public static final field TOOL Lio/github/ronjunevaldoz/llmclient/LlmRole;
 	public static final field USER Lio/github/ronjunevaldoz/llmclient/LlmRole;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/LlmRole;
@@ -80,14 +90,100 @@ public final class io/github/ronjunevaldoz/llmclient/LlmRole : java/lang/Enum {
 }
 
 public final class io/github/ronjunevaldoz/llmclient/StreamChunk {
-	public fun <init> (Ljava/lang/String;Z)V
+	public fun <init> (Ljava/lang/String;ZLio/github/ronjunevaldoz/llmclient/ToolCallDelta;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLio/github/ronjunevaldoz/llmclient/ToolCallDelta;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Z
-	public final fun copy (Ljava/lang/String;Z)Lio/github/ronjunevaldoz/llmclient/StreamChunk;
-	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/StreamChunk;Ljava/lang/String;ZILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/StreamChunk;
+	public final fun component3 ()Lio/github/ronjunevaldoz/llmclient/ToolCallDelta;
+	public final fun copy (Ljava/lang/String;ZLio/github/ronjunevaldoz/llmclient/ToolCallDelta;)Lio/github/ronjunevaldoz/llmclient/StreamChunk;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/StreamChunk;Ljava/lang/String;ZLio/github/ronjunevaldoz/llmclient/ToolCallDelta;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/StreamChunk;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDelta ()Ljava/lang/String;
 	public final fun getDone ()Z
+	public final fun getToolCallDelta ()Lio/github/ronjunevaldoz/llmclient/ToolCallDelta;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolCall {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/ToolCall;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/ToolCall;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/ToolCall;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolCallDelta {
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/ToolCallDelta;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/ToolCallDelta;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/ToolCallDelta;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArgumentsDelta ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getIndex ()I
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class io/github/ronjunevaldoz/llmclient/ToolChoice {
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolChoice$Auto : io/github/ronjunevaldoz/llmclient/ToolChoice {
+	public static final field INSTANCE Lio/github/ronjunevaldoz/llmclient/ToolChoice$Auto;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolChoice$None : io/github/ronjunevaldoz/llmclient/ToolChoice {
+	public static final field INSTANCE Lio/github/ronjunevaldoz/llmclient/ToolChoice$None;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolChoice$Required : io/github/ronjunevaldoz/llmclient/ToolChoice {
+	public static final field INSTANCE Lio/github/ronjunevaldoz/llmclient/ToolChoice$Required;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolChoice$Specific : io/github/ronjunevaldoz/llmclient/ToolChoice {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/ToolChoice$Specific;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/ToolChoice$Specific;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/ToolChoice$Specific;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/ToolDefinition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/ronjunevaldoz/llmclient/ToolDefinition;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/ToolDefinition;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/ToolDefinition;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getParameters ()Lkotlinx/serialization/json/JsonObject;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

@@ -134,6 +134,3 @@ detekt {
     allRules = false
 }
 
-dependencies {
-    detektPlugins(libs.detekt.formatting)
-}

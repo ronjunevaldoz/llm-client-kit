@@ -2,6 +2,8 @@ package io.github.ronjunevaldoz.llmclient.openai
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 internal data class OpenAIChatRequestDto(
@@ -10,12 +12,43 @@ internal data class OpenAIChatRequestDto(
     val temperature: Double? = null,
     @SerialName("max_tokens") val maxTokens: Int? = null,
     val stream: Boolean = false,
+    val tools: List<OpenAIToolDto>? = null,
+    @SerialName("tool_choice") val toolChoice: JsonElement? = null,
 )
 
 @Serializable
 internal data class OpenAIMessageDto(
     val role: String,
-    val content: String,
+    val content: String? = null,
+    @SerialName("tool_calls") val toolCalls: List<OpenAIToolCallDto>? = null,
+    @SerialName("tool_call_id") val toolCallId: String? = null,
+)
+
+@Serializable
+internal data class OpenAIToolDto(
+    val type: String = "function",
+    val function: OpenAIFunctionDefDto,
+)
+
+@Serializable
+internal data class OpenAIFunctionDefDto(
+    val name: String,
+    val description: String,
+    val parameters: JsonObject,
+)
+
+@Serializable
+internal data class OpenAIToolCallDto(
+    val id: String? = null,
+    val type: String = "function",
+    val function: OpenAIFunctionCallDto,
+    val index: Int? = null,
+)
+
+@Serializable
+internal data class OpenAIFunctionCallDto(
+    val name: String? = null,
+    val arguments: String? = null,
 )
 
 @Serializable
@@ -37,6 +70,7 @@ internal data class OpenAIChoiceDto(
 @Serializable
 internal data class OpenAIDeltaDto(
     val content: String? = null,
+    @SerialName("tool_calls") val toolCalls: List<OpenAIToolCallDto>? = null,
 )
 
 @Serializable

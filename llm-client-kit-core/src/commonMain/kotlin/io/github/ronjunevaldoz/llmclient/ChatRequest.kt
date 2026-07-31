@@ -6,4 +6,6 @@ public data class ChatRequest(
     public val messages: List<LlmMessage>,
     public val temperature: Double? = null,
     public val maxTokens: Int? = null,
+    public val tools: List<ToolDefinition>? = null,
+    public val toolChoice: ToolChoice? = null,
 )
