@@ -1,5 +1,6 @@
 package io.github.ronjunevaldoz.llmclient.openai
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -7,7 +8,7 @@ internal data class OpenAIChatRequestDto(
     val model: String,
     val messages: List<OpenAIMessageDto>,
     val temperature: Double? = null,
-    val max_tokens: Int? = null,
+    @SerialName("max_tokens") val maxTokens: Int? = null,
     val stream: Boolean = false,
 )
 
@@ -30,7 +31,7 @@ internal data class OpenAIChoiceDto(
     val index: Int,
     val message: OpenAIMessageDto? = null,
     val delta: OpenAIDeltaDto? = null,
-    val finish_reason: String? = null,
+    @SerialName("finish_reason") val finishReason: String? = null,
 )
 
 @Serializable
@@ -40,7 +41,7 @@ internal data class OpenAIDeltaDto(
 
 @Serializable
 internal data class OpenAIUsageDto(
-    val prompt_tokens: Int,
-    val completion_tokens: Int,
-    val total_tokens: Int,
+    @SerialName("prompt_tokens") val promptTokens: Int,
+    @SerialName("completion_tokens") val completionTokens: Int,
+    @SerialName("total_tokens") val totalTokens: Int,
 )

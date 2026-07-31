@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.vanniktech.publish)
     alias(libs.plugins.dokka)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
 
 kotlin {
@@ -27,8 +29,14 @@ kotlin {
 
     androidLibrary {
         namespace = "io.github.ronjunevaldoz.llmclient.core"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        compileSdk =
+            libs.versions.android.compileSdk
+                .get()
+                .toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
@@ -48,7 +56,6 @@ kotlin {
 mavenPublishing {
     publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
     signAllPublications()
-
 
     pom {
         name = "llm-client-kit-core"
@@ -77,4 +84,23 @@ mavenPublishing {
             developerConnection = "scm:git:ssh://git@github.com/ronjunevaldoz/llm-client-kit.git"
         }
     }
+}
+
+ktlint {
+    version.set("1.3.1")
+    android.set(false)
+    outputToConsole.set(true)
+    filter {
+        exclude("**/build/**")
+    }
+}
+
+detekt {
+    config.setFrom(rootProject.file("detekt.yml"))
+    buildUponDefaultConfig = true
+    allRules = false
+}
+
+dependencies {
+    detektPlugins(libs.detekt.formatting)
 }

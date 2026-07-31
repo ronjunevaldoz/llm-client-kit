@@ -1,12 +1,13 @@
 package io.github.ronjunevaldoz.llmclient.anthropic
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class AnthropicRequestDto(
     val model: String,
     val messages: List<AnthropicMessageDto>,
-    val max_tokens: Int,
+    @SerialName("max_tokens") val maxTokens: Int,
     val system: String? = null,
     val temperature: Double? = null,
     val stream: Boolean = false,
@@ -35,8 +36,8 @@ internal data class AnthropicContentBlockDto(
 
 @Serializable
 internal data class AnthropicUsageDto(
-    val input_tokens: Int,
-    val output_tokens: Int,
+    @SerialName("input_tokens") val inputTokens: Int,
+    @SerialName("output_tokens") val outputTokens: Int,
 )
 
 @Serializable

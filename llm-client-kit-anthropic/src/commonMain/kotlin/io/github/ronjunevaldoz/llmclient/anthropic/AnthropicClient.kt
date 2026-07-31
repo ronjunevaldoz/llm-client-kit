@@ -75,7 +75,6 @@ public class AnthropicClient(
                     }
                 }
         }
-
 }
 
 private fun HttpRequestBuilder.anthropicHeaders(apiKey: String) {
@@ -90,7 +89,7 @@ private fun ChatRequest.toDto(stream: Boolean): AnthropicRequestDto {
     return AnthropicRequestDto(
         model = model,
         messages = conversation.map { AnthropicMessageDto(role = it.role.toDto(), content = it.content) },
-        max_tokens = maxTokens ?: DEFAULT_MAX_TOKENS,
+        maxTokens = maxTokens ?: DEFAULT_MAX_TOKENS,
         system = systemPrompt,
         temperature = temperature,
         stream = stream,
@@ -109,7 +108,7 @@ private fun AnthropicResponseDto.toChatResponse(): ChatResponse {
         id = id,
         model = model,
         message = LlmMessage(role = LlmRole.ASSISTANT, content = text),
-        usage = usage?.let { Usage(it.input_tokens, it.output_tokens, it.input_tokens + it.output_tokens) },
+        usage = usage?.let { Usage(it.inputTokens, it.outputTokens, it.inputTokens + it.outputTokens) },
     )
 }
 

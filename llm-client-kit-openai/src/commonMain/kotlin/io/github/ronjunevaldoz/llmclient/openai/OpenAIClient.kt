@@ -21,6 +21,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.CancellationException
@@ -66,7 +67,11 @@ public class OpenAIClient(
                             emit(StreamChunk(delta = "", done = true))
                         } else {
                             val chunk = Json.decodeFromString<OpenAIChatResponseDto>(payload)
-                            val delta = chunk.choices.firstOrNull()?.delta?.content
+                            val delta =
+                                chunk.choices
+                                    .firstOrNull()
+                                    ?.delta
+                                    ?.content
                             if (!delta.isNullOrEmpty()) {
                                 emit(StreamChunk(delta = delta, done = false))
                             }
@@ -81,7 +86,7 @@ private fun ChatRequest.toDto(stream: Boolean) =
         model = model,
         messages = messages.map { OpenAIMessageDto(role = it.role.toDto(), content = it.content) },
         temperature = temperature,
-        max_tokens = maxTokens,
+        maxTokens = maxTokens,
         stream = stream,
     )
 
@@ -100,13 +105,14 @@ private fun String.toLlmRole(): LlmRole =
     }
 
 private fun OpenAIChatResponseDto.toChatResponse(): ChatResponse {
-    val choice = choices.firstOrNull() ?: throw LlmError.ApiError(200, "OpenAI response had no choices")
-    val message = choice.message ?: throw LlmError.ApiError(200, "OpenAI response had no message")
+    val ok = HttpStatusCode.OK.value
+    val choice = choices.firstOrNull() ?: throw LlmError.ApiError(ok, "OpenAI response had no choices")
+    val message = choice.message ?: throw LlmError.ApiError(ok, "OpenAI response had no message")
     return ChatResponse(
         id = id,
         model = model,
         message = LlmMessage(role = message.role.toLlmRole(), content = message.content),
-        usage = usage?.let { Usage(it.prompt_tokens, it.completion_tokens, it.total_tokens) },
+        usage = usage?.let { Usage(it.promptTokens, it.completionTokens, it.totalTokens) },
     )
 }
 
