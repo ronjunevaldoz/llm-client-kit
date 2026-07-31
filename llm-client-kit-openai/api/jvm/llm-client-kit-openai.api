@@ -22,3 +22,9 @@ public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIFilesClient : 
 	public fun uploadFile (Lio/github/ronjunevaldoz/llmclient/FileUploadRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIImageClient : io/github/ronjunevaldoz/llmclient/ImageGenerationClient {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun generateImages (Lio/github/ronjunevaldoz/llmclient/ImageGenerationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
