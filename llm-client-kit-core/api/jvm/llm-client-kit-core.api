@@ -3,6 +3,73 @@ public abstract interface class io/github/ronjunevaldoz/llmclient/AudioClient {
 	public abstract fun transcribe (Lio/github/ronjunevaldoz/llmclient/TranscriptionRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface class io/github/ronjunevaldoz/llmclient/BatchClient {
+	public abstract fun cancelBatch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun createBatch (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun listBatchResults (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun retrieveBatch (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/BatchInfo {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;)Lio/github/ronjunevaldoz/llmclient/BatchInfo;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/BatchInfo;Ljava/lang/String;Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/BatchInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getRequestCounts ()Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;
+	public final fun getStatus ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/BatchRequestCounts {
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;IIIILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/BatchRequestCounts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCompleted ()I
+	public final fun getFailed ()I
+	public final fun getTotal ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/BatchRequestItem {
+	public fun <init> (Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatRequest;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/ronjunevaldoz/llmclient/ChatRequest;
+	public final fun copy (Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatRequest;)Lio/github/ronjunevaldoz/llmclient/BatchRequestItem;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/BatchRequestItem;Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatRequest;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/BatchRequestItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCustomId ()Ljava/lang/String;
+	public final fun getRequest ()Lio/github/ronjunevaldoz/llmclient/ChatRequest;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ronjunevaldoz/llmclient/BatchResultItem {
+	public fun <init> (Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatResponse;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatResponse;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/ronjunevaldoz/llmclient/ChatResponse;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatResponse;Ljava/lang/String;)Lio/github/ronjunevaldoz/llmclient/BatchResultItem;
+	public static synthetic fun copy$default (Lio/github/ronjunevaldoz/llmclient/BatchResultItem;Ljava/lang/String;Lio/github/ronjunevaldoz/llmclient/ChatResponse;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ronjunevaldoz/llmclient/BatchResultItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCustomId ()Ljava/lang/String;
+	public final fun getError ()Ljava/lang/String;
+	public final fun getResponse ()Lio/github/ronjunevaldoz/llmclient/ChatResponse;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/ronjunevaldoz/llmclient/ChatRequest {
 	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Double;Ljava/util/List;Ljava/util/List;Lio/github/ronjunevaldoz/llmclient/ToolChoice;Lkotlinx/serialization/json/JsonObject;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Double;Ljava/util/List;Ljava/util/List;Lio/github/ronjunevaldoz/llmclient/ToolChoice;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
