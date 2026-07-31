@@ -12,3 +12,13 @@ public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIEmbeddingClien
 	public fun embed (Lio/github/ronjunevaldoz/llmclient/EmbeddingRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class io/github/ronjunevaldoz/llmclient/openai/OpenAIFilesClient : io/github/ronjunevaldoz/llmclient/FilesClient {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun deleteFile (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun downloadFileContent (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun listFiles (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun retrieveFile (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun uploadFile (Lio/github/ronjunevaldoz/llmclient/FileUploadRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
