@@ -86,4 +86,38 @@ class OpenAIOllamaTest {
             assertEquals("hel", chunks[0].delta)
             assertEquals("lo", chunks[1].delta)
         }
+
+    @Test
+    fun `streaming chunk with unmodeled fields still decodes`() =
+        runTest {
+            // Regression: real servers (Ollama, OpenAI) add fields our DTO doesn't model
+            // (object, created, system_fingerprint); strict decoding used to throw on these.
+            val sse =
+                buildString {
+                    append(
+                        "data: {\"id\":\"1\",\"object\":\"chat.completion.chunk\",\"created\":123," +
+                            "\"model\":\"llama3.2\",\"system_fingerprint\":\"fp_abc\"," +
+                            "\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"logprobs\":null}]}\n\n",
+                    )
+                    append("data: [DONE]\n\n")
+                }
+            val engine =
+                MockEngine { _ ->
+                    respond(
+                        content = sse,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "text/event-stream"),
+                    )
+                }
+            val httpClient = HttpClient(engine) { install(ContentNegotiation) { json() } }
+            val client = OpenAIClient.ollama(httpClient = httpClient)
+
+            val chunks =
+                client
+                    .chatStream(
+                        ChatRequest(model = "llama3.2", messages = listOf(LlmMessage(LlmRole.USER, "hello"))),
+                    ).toList()
+
+            assertEquals("hi", chunks.first().delta)
+        }
 }

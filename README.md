@@ -159,8 +159,10 @@ client.chat(ChatRequest(model = "llama3.2", messages = messages))
 ./gradlew ktlintCheck detekt   # lint
 ./gradlew apiCheck         # binary compatibility
 
-# opt-in live Ollama integration test (requires `ollama serve` + model pulled locally)
-OLLAMA_LIVE=1 OLLAMA_MODEL=llama3.2 ./gradlew :llm-client-kit-openai:jvmTest --tests "*OpenAIOllamaLiveTest*"
+# opt-in live Ollama integration test (requires `ollama serve` running with the models pulled:
+# llama3.2 for chat/stream/models, qwen2.5-coder for tool calling, llava for vision —
+# override with OLLAMA_MODEL / OLLAMA_TOOL_MODEL / OLLAMA_VISION_MODEL)
+OLLAMA_LIVE=1 ./gradlew :llm-client-kit-openai:jvmTest --tests "*OpenAIOllamaLiveTest*"
 ```
 
 ## License
