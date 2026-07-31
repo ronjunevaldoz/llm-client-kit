@@ -136,6 +136,16 @@ ChatRequest(
 | Prompt caching | automatic, no client action | `LlmMessage.cacheBreakpoint` |
 | Responses API | `OpenAIResponsesClient` | — (OpenAI-only API) |
 
+### Ollama
+
+`OpenAIClient.ollama()` targets a local Ollama daemon's OpenAI-compatible endpoint
+(`http://localhost:11434/v1` by default, bearer token ignored):
+
+```kotlin
+val client = OpenAIClient.ollama() // or ollama(baseUrl = "...", apiKey = "...")
+client.chat(ChatRequest(model = "llama3.2", messages = messages))
+```
+
 ## API surface rules
 
 - `explicitApi()` is enforced on every published module.
@@ -148,6 +158,9 @@ ChatRequest(
 ./gradlew build           # compile + test all targets
 ./gradlew ktlintCheck detekt   # lint
 ./gradlew apiCheck         # binary compatibility
+
+# opt-in live Ollama integration test (requires `ollama serve` + model pulled locally)
+OLLAMA_LIVE=1 OLLAMA_MODEL=llama3.2 ./gradlew :llm-client-kit-openai:jvmTest --tests "*OpenAIOllamaLiveTest*"
 ```
 
 ## License
