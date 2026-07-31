@@ -10,7 +10,7 @@ internal data class AnthropicRequestDto(
     val model: String,
     val messages: List<AnthropicMessageDto>,
     @SerialName("max_tokens") val maxTokens: Int,
-    val system: String? = null,
+    val system: JsonElement? = null,
     val temperature: Double? = null,
     @SerialName("top_p") val topP: Double? = null,
     @SerialName("stop_sequences") val stopSequences: List<String>? = null,

@@ -8,6 +8,7 @@ import io.github.ronjunevaldoz.llmclient.LlmRole
 import io.github.ronjunevaldoz.llmclient.ToolChoice
 import io.github.ronjunevaldoz.llmclient.ToolDefinition
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -18,14 +19,21 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 internal fun ChatRequest.toDto(stream: Boolean): AnthropicRequestDto {
-    val systemPrompt = messages.firstOrNull { it.role == LlmRole.SYSTEM }?.content
+    val systemMessage = messages.firstOrNull { it.role == LlmRole.SYSTEM }
     val conversation = messages.filter { it.role != LlmRole.SYSTEM }
     val sendTools = toolChoice != ToolChoice.None
     return AnthropicRequestDto(
         model = model,
-        messages = conversation.map { AnthropicMessageDto(role = it.role.toDto(), content = it.toAnthropicContent()) },
+        messages =
+            conversation.map {
+                val content = it.toAnthropicContent()
+                AnthropicMessageDto(
+                    role = it.role.toDto(),
+                    content = if (it.cacheBreakpoint) content.withCacheControl() else content,
+                )
+            },
         maxTokens = maxTokens ?: DEFAULT_MAX_TOKENS,
-        system = systemPrompt,
+        system = systemMessage?.toSystemElement(),
         temperature = temperature,
         topP = topP,
         stopSequences = stopSequences,
@@ -34,6 +42,50 @@ internal fun ChatRequest.toDto(stream: Boolean): AnthropicRequestDto {
         toolChoice = if (sendTools) toolChoice?.toDto() else null,
     )
 }
+
+private val ephemeralCacheControl = buildJsonObject { put("type", "ephemeral") }
+
+private fun LlmMessage.toSystemElement(): JsonElement? =
+    content?.let { text ->
+        if (!cacheBreakpoint) {
+            JsonPrimitive(text)
+        } else {
+            buildJsonArray {
+                add(
+                    buildJsonObject {
+                        put("type", "text")
+                        put("text", text)
+                        put("cache_control", ephemeralCacheControl)
+                    },
+                )
+            }
+        }
+    }
+
+/** Marks the last content block as a prompt-caching boundary — everything up to it gets cached. */
+private fun JsonElement.withCacheControl(): JsonElement =
+    when (this) {
+        is JsonPrimitive ->
+            buildJsonArray {
+                add(
+                    buildJsonObject {
+                        put("type", "text")
+                        put("text", content)
+                        put("cache_control", ephemeralCacheControl)
+                    },
+                )
+            }
+        is JsonArray -> {
+            val lastBlock = lastOrNull()
+            if (lastBlock !is JsonObject) {
+                this
+            } else {
+                val updated = JsonObject(lastBlock + ("cache_control" to ephemeralCacheControl))
+                JsonArray(dropLast(1) + updated)
+            }
+        }
+        else -> this
+    }
 
 internal fun ChatRequest.toCountTokensDto(): AnthropicCountTokensRequestDto {
     val systemPrompt = messages.firstOrNull { it.role == LlmRole.SYSTEM }?.content
