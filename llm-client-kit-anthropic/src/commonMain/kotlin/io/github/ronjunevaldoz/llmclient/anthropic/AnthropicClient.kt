@@ -2,6 +2,8 @@ package io.github.ronjunevaldoz.llmclient.anthropic
 
 import io.github.ronjunevaldoz.llmclient.ChatRequest
 import io.github.ronjunevaldoz.llmclient.ChatResponse
+import io.github.ronjunevaldoz.llmclient.ContentPart
+import io.github.ronjunevaldoz.llmclient.ImageSource
 import io.github.ronjunevaldoz.llmclient.LlmClient
 import io.github.ronjunevaldoz.llmclient.LlmError
 import io.github.ronjunevaldoz.llmclient.LlmMessage
@@ -157,6 +159,27 @@ private fun LlmMessage.toAnthropicContent(): JsonElement =
                     },
                 )
             }
+        !contentParts.isNullOrEmpty() -> {
+            val parts = contentParts ?: emptyList()
+            buildJsonArray {
+                parts.forEach { part ->
+                    add(
+                        when (part) {
+                            is ContentPart.Text ->
+                                buildJsonObject {
+                                    put("type", "text")
+                                    put("text", part.text)
+                                }
+                            is ContentPart.Image ->
+                                buildJsonObject {
+                                    put("type", "image")
+                                    put("source", part.source.toAnthropicSource())
+                                }
+                        },
+                    )
+                }
+            }
+        }
         !toolCalls.isNullOrEmpty() -> {
             val calls = toolCalls ?: emptyList()
             buildJsonArray {
@@ -181,6 +204,21 @@ private fun LlmMessage.toAnthropicContent(): JsonElement =
             }
         }
         else -> JsonPrimitive(content.orEmpty())
+    }
+
+private fun ImageSource.toAnthropicSource(): JsonElement =
+    when (this) {
+        is ImageSource.Url ->
+            buildJsonObject {
+                put("type", "url")
+                put("url", url)
+            }
+        is ImageSource.Base64 ->
+            buildJsonObject {
+                put("type", "base64")
+                put("media_type", mediaType)
+                put("data", data)
+            }
     }
 
 private fun ToolDefinition.toDto() = AnthropicToolDto(name = name, description = description, inputSchema = parameters)

@@ -19,9 +19,21 @@ internal data class OpenAIChatRequestDto(
 @Serializable
 internal data class OpenAIMessageDto(
     val role: String,
-    val content: String? = null,
+    val content: JsonElement? = null,
     @SerialName("tool_calls") val toolCalls: List<OpenAIToolCallDto>? = null,
     @SerialName("tool_call_id") val toolCallId: String? = null,
+)
+
+@Serializable
+internal data class OpenAIContentPartDto(
+    val type: String,
+    val text: String? = null,
+    @SerialName("image_url") val imageUrl: OpenAIImageUrlDto? = null,
+)
+
+@Serializable
+internal data class OpenAIImageUrlDto(
+    val url: String,
 )
 
 @Serializable
