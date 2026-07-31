@@ -35,6 +35,17 @@ internal fun ChatRequest.toDto(stream: Boolean): AnthropicRequestDto {
     )
 }
 
+internal fun ChatRequest.toCountTokensDto(): AnthropicCountTokensRequestDto {
+    val systemPrompt = messages.firstOrNull { it.role == LlmRole.SYSTEM }?.content
+    val conversation = messages.filter { it.role != LlmRole.SYSTEM }
+    return AnthropicCountTokensRequestDto(
+        model = model,
+        messages = conversation.map { AnthropicMessageDto(role = it.role.toDto(), content = it.toAnthropicContent()) },
+        system = systemPrompt,
+        tools = tools?.map { it.toDto() },
+    )
+}
+
 private val requestJson = Json { encodeDefaults = false }
 
 internal fun ChatRequest.toRequestJson(stream: Boolean): JsonObject {

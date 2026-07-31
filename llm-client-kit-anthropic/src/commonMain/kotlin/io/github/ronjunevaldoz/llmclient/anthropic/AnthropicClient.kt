@@ -54,6 +54,22 @@ public class AnthropicClient(
             throw throwable.toLlmError()
         }
 
+    /** Counts the input tokens [request] would consume, without generating a completion. */
+    public suspend fun countTokens(request: ChatRequest): Int =
+        runCatching {
+            val response =
+                httpClient.post("$baseUrl/messages/count_tokens") {
+                    anthropicHeaders(apiKey)
+                    setBody(request.toCountTokensDto())
+                }
+            if (!response.status.isSuccess()) {
+                throw LlmError.ApiError(response.status.value, response.bodyAsText())
+            }
+            response.body<AnthropicCountTokensResponseDto>().inputTokens
+        }.getOrElse { throwable ->
+            throw throwable.toLlmError()
+        }
+
     override suspend fun chat(request: ChatRequest): ChatResponse =
         runCatching {
             val response =
