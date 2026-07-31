@@ -4,6 +4,8 @@ import io.github.ronjunevaldoz.llmclient.ChatRequest
 import io.github.ronjunevaldoz.llmclient.ChatResponse
 import io.github.ronjunevaldoz.llmclient.LlmClient
 import io.github.ronjunevaldoz.llmclient.LlmError
+import io.github.ronjunevaldoz.llmclient.ModelInfo
+import io.github.ronjunevaldoz.llmclient.ModelListingClient
 import io.github.ronjunevaldoz.llmclient.StreamChunk
 import io.github.ronjunevaldoz.llmclient.ToolCallDelta
 import io.github.ronjunevaldoz.llmclient.network.createLlmHttpClient
@@ -11,6 +13,7 @@ import io.github.ronjunevaldoz.llmclient.network.sseDataPayloads
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.preparePost
 import io.ktor.client.request.setBody
@@ -28,7 +31,24 @@ public class OpenAIClient(
     private val apiKey: String,
     private val baseUrl: String = "https://api.openai.com/v1",
     private val httpClient: HttpClient = createLlmHttpClient(),
-) : LlmClient {
+) : LlmClient,
+    ModelListingClient {
+    override suspend fun listModels(): List<ModelInfo> =
+        runCatching {
+            val response =
+                httpClient.get("$baseUrl/models") {
+                    bearerAuth(apiKey)
+                }
+            if (!response.status.isSuccess()) {
+                throw LlmError.ApiError(response.status.value, response.bodyAsText())
+            }
+            response.body<OpenAIModelListResponseDto>().data.map {
+                ModelInfo(id = it.id, ownedBy = it.ownedBy, createdAt = it.created?.toString())
+            }
+        }.getOrElse { throwable ->
+            throw throwable.toLlmError()
+        }
+
     override suspend fun chat(request: ChatRequest): ChatResponse =
         runCatching {
             val response =
