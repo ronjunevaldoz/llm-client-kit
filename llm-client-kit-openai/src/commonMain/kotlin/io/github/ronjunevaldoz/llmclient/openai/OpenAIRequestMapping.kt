@@ -8,10 +8,14 @@ import io.github.ronjunevaldoz.llmclient.LlmRole
 import io.github.ronjunevaldoz.llmclient.ToolCall
 import io.github.ronjunevaldoz.llmclient.ToolChoice
 import io.github.ronjunevaldoz.llmclient.ToolDefinition
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
@@ -21,10 +25,20 @@ internal fun ChatRequest.toDto(stream: Boolean) =
         messages = messages.map { it.toDto() },
         temperature = temperature,
         maxTokens = maxTokens,
+        topP = topP,
+        stop = stopSequences,
         stream = stream,
         tools = tools?.map { it.toDto() },
         toolChoice = toolChoice?.toDto(),
     )
+
+private val requestJson = Json { encodeDefaults = false }
+
+internal fun ChatRequest.toRequestJson(stream: Boolean): JsonObject {
+    val base = requestJson.encodeToJsonElement(toDto(stream)).jsonObject
+    val extra = providerOptions ?: return base
+    return JsonObject(base + extra)
+}
 
 internal fun LlmMessage.toDto() =
     OpenAIMessageDto(

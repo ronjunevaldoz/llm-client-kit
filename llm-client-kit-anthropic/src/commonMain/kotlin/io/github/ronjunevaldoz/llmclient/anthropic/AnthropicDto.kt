@@ -12,6 +12,8 @@ internal data class AnthropicRequestDto(
     @SerialName("max_tokens") val maxTokens: Int,
     val system: String? = null,
     val temperature: Double? = null,
+    @SerialName("top_p") val topP: Double? = null,
+    @SerialName("stop_sequences") val stopSequences: List<String>? = null,
     val stream: Boolean = false,
     val tools: List<AnthropicToolDto>? = null,
     @SerialName("tool_choice") val toolChoice: JsonElement? = null,

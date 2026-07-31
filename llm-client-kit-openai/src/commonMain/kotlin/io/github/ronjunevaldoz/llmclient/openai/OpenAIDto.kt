@@ -11,6 +11,8 @@ internal data class OpenAIChatRequestDto(
     val messages: List<OpenAIMessageDto>,
     val temperature: Double? = null,
     @SerialName("max_tokens") val maxTokens: Int? = null,
+    @SerialName("top_p") val topP: Double? = null,
+    val stop: List<String>? = null,
     val stream: Boolean = false,
     val tools: List<OpenAIToolDto>? = null,
     @SerialName("tool_choice") val toolChoice: JsonElement? = null,

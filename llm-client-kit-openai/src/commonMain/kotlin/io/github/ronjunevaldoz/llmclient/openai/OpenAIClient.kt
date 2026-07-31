@@ -35,7 +35,7 @@ public class OpenAIClient(
                 httpClient.post("$baseUrl/chat/completions") {
                     bearerAuth(apiKey)
                     contentType(ContentType.Application.Json)
-                    setBody(request.toDto(stream = false))
+                    setBody(request.toRequestJson(stream = false))
                 }
             if (!response.status.isSuccess()) {
                 throw LlmError.ApiError(response.status.value, response.bodyAsText())
@@ -51,7 +51,7 @@ public class OpenAIClient(
                 .preparePost("$baseUrl/chat/completions") {
                     bearerAuth(apiKey)
                     contentType(ContentType.Application.Json)
-                    setBody(request.toDto(stream = true))
+                    setBody(request.toRequestJson(stream = true))
                 }.execute { response ->
                     if (!response.status.isSuccess()) {
                         throw LlmError.ApiError(response.status.value, response.bodyAsText())
