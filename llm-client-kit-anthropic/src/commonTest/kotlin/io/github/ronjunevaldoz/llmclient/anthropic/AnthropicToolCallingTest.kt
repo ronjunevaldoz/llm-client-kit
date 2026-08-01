@@ -18,6 +18,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AnthropicToolCallingTest {
     @Test
@@ -86,7 +87,7 @@ class AnthropicToolCallingTest {
                 ),
             )
 
-            assert(capturedBody.contains("\"type\":\"tool_result\""))
-            assert(capturedBody.contains("\"tool_use_id\":\"toolu_1\""))
+            assertTrue(capturedBody.contains("\"type\":\"tool_result\""))
+            assertTrue(capturedBody.contains("\"tool_use_id\":\"toolu_1\""))
         }
 }

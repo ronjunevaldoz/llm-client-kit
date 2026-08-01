@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 
 class OpenAIRequestOptionsTest {
     @Test
-    fun `topP, stopSequences, and providerOptions all appear in the request body`() =
+    fun `topP stopSequences and providerOptions all appear in the request body`() =
         runTest {
             var capturedBody = ""
             val engine =
