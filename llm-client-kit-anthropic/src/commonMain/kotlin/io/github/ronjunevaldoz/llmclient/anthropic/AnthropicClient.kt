@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.json.Json
 
 internal const val ANTHROPIC_VERSION = "2023-06-01"
+internal const val ANTHROPIC_BROWSER_ACCESS_HEADER = "anthropic-dangerous-direct-browser-access"
 internal const val DEFAULT_MAX_TOKENS = 1024
 
 /** [LlmClient] backed by Anthropic's official Messages REST API. */
@@ -35,6 +36,7 @@ public class AnthropicClient(
     private val apiKey: String,
     private val baseUrl: String = "https://api.anthropic.com/v1",
     private val httpClient: HttpClient = createLlmHttpClient(),
+    private val allowBrowserAccess: Boolean = false,
 ) : LlmClient,
     ModelListingClient {
     override suspend fun listModels(): List<ModelInfo> =
@@ -43,6 +45,9 @@ public class AnthropicClient(
                 httpClient.get("$baseUrl/models") {
                     header("x-api-key", apiKey)
                     header("anthropic-version", ANTHROPIC_VERSION)
+                    if (allowBrowserAccess) {
+                        header(ANTHROPIC_BROWSER_ACCESS_HEADER, "true")
+                    }
                 }
             if (!response.status.isSuccess()) {
                 throw LlmError.ApiError(response.status.value, response.bodyAsText())
@@ -59,7 +64,7 @@ public class AnthropicClient(
         runCatching {
             val response =
                 httpClient.post("$baseUrl/messages/count_tokens") {
-                    anthropicHeaders(apiKey)
+                    anthropicHeaders(apiKey, allowBrowserAccess)
                     setBody(request.toCountTokensDto())
                 }
             if (!response.status.isSuccess()) {
@@ -74,7 +79,7 @@ public class AnthropicClient(
         runCatching {
             val response =
                 httpClient.post("$baseUrl/messages") {
-                    anthropicHeaders(apiKey)
+                    anthropicHeaders(apiKey, allowBrowserAccess)
                     setBody(request.toRequestJson(stream = false))
                 }
             if (!response.status.isSuccess()) {
@@ -89,7 +94,7 @@ public class AnthropicClient(
         flow {
             httpClient
                 .preparePost("$baseUrl/messages") {
-                    anthropicHeaders(apiKey)
+                    anthropicHeaders(apiKey, allowBrowserAccess)
                     setBody(request.toRequestJson(stream = true))
                 }.execute { response ->
                     if (!response.status.isSuccess()) {
@@ -140,8 +145,14 @@ public class AnthropicClient(
         }
 }
 
-internal fun HttpRequestBuilder.anthropicHeaders(apiKey: String) {
+internal fun HttpRequestBuilder.anthropicHeaders(
+    apiKey: String,
+    allowBrowserAccess: Boolean = false,
+) {
     header("x-api-key", apiKey)
     header("anthropic-version", ANTHROPIC_VERSION)
+    if (allowBrowserAccess) {
+        header(ANTHROPIC_BROWSER_ACCESS_HEADER, "true")
+    }
     contentType(ContentType.Application.Json)
 }

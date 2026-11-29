@@ -36,7 +36,7 @@ class LlmClientKitLibraryConventionPlugin : Plugin<Project> {
             }
 
             extensions.configure(com.vanniktech.maven.publish.MavenPublishBaseExtension::class.java) {
-                publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
+                publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
                 signAllPublications()
                 pom {
                     url.set("https://github.com/ronjunevaldoz/llm-client-kit")

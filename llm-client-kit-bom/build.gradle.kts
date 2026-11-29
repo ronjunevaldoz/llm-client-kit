@@ -13,11 +13,12 @@ dependencies {
         api(projects.llmClientKitNetwork)
         api(projects.llmClientKitOpenai)
         api(projects.llmClientKitAnthropic)
+        api(projects.llmClientKitGemini)
     }
 }
 
 mavenPublishing {
-    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL)
+    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
     signAllPublications()
 
 
