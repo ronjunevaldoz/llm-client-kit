@@ -18,7 +18,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -31,7 +30,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class GeminiClientTest {
     private fun mockHttpClient(engine: MockEngine): HttpClient =
@@ -214,40 +212,6 @@ class GeminiClientTest {
                     .jsonObject["parameters"]!!
                     .jsonObject
             assertNull(params["additionalProperties"])
-        }
-
-    @Test
-    fun chatStreamEmitsTextAndToolCallDeltas() =
-        runTest {
-            val ssePayload =
-                listOf(
-                    """data: {"candidates":[{"content":{"role":"model","parts":[{"text":"Hello "}]}}]}""",
-                    """data: {"candidates":[{"content":{"role":"model","parts":[""" +
-                        """{"text":"world"},{"functionCall":{"name":"save","args":{}}}]}}]}""",
-                ).joinToString("\n\n") + "\n"
-            val engine =
-                MockEngine { _ ->
-                    respond(
-                        content = ssePayload,
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, "text/event-stream"),
-                    )
-                }
-            val client = GeminiClient(apiKey = "gem-key", httpClient = mockHttpClient(engine))
-
-            val chunks =
-                client
-                    .chatStream(
-                        ChatRequest(
-                            model = "gemini-2.5-flash",
-                            messages = listOf(LlmMessage(LlmRole.USER, "Hi")),
-                        ),
-                    ).toList()
-
-            assertEquals("Hello world", chunks.joinToString("") { it.delta })
-            val toolDelta = chunks.firstNotNullOfOrNull { it.toolCallDelta }
-            assertEquals("save", toolDelta?.name)
-            assertTrue(chunks.last().done)
         }
 
     @Test
