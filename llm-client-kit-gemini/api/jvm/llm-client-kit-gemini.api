@@ -1,0 +1,8 @@
+public final class io/github/ronjunevaldoz/llmclient/gemini/GeminiClient : io/github/ronjunevaldoz/llmclient/LlmClient, io/github/ronjunevaldoz/llmclient/ModelListingClient {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/ktor/client/HttpClient;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun chat (Lio/github/ronjunevaldoz/llmclient/ChatRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun chatStream (Lio/github/ronjunevaldoz/llmclient/ChatRequest;)Lkotlinx/coroutines/flow/Flow;
+	public fun listModels (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

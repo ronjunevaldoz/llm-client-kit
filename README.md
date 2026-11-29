@@ -1,18 +1,19 @@
 # llm-client-kit
 
-A Kotlin Multiplatform client library for OpenAI and Anthropic, over each provider's official
-REST API. Targets JVM, Android, iOS (arm64 + simulator arm64), JS, and WasmJs.
+A Kotlin Multiplatform client library for OpenAI, Anthropic, and Google Gemini, over each provider's
+official REST API. Targets JVM, Android, iOS (arm64 + simulator arm64), JS, and WasmJs.
 
-> Status: `0.1.0`, pre-1.0. Per SemVer, the public API may still change without a major
+> Status: `0.2.0`, pre-1.0. Per SemVer, the public API may still change without a major
 > version bump until `1.0.0` ships.
 
 ## Install
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.ronjunevaldoz:llm-client-kit-bom:0.1.0"))
+    implementation(platform("io.github.ronjunevaldoz:llm-client-kit-bom:0.2.0"))
     implementation("io.github.ronjunevaldoz:llm-client-kit-openai")
     implementation("io.github.ronjunevaldoz:llm-client-kit-anthropic")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-gemini")
 }
 ```
 
@@ -20,8 +21,9 @@ Or without the BOM, pin each artifact's version directly:
 
 ```kotlin
 dependencies {
-    implementation("io.github.ronjunevaldoz:llm-client-kit-openai:0.1.0")
-    implementation("io.github.ronjunevaldoz:llm-client-kit-anthropic:0.1.0")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-openai:0.2.0")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-anthropic:0.2.0")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-gemini:0.2.0")
 }
 ```
 
@@ -30,9 +32,10 @@ dependencies {
 | Module | Purpose |
 |---|---|
 | `llm-client-kit-core` | Shared model types (`LlmMessage`, `ChatRequest`, `ChatResponse`, ...) and the `LlmClient` contract |
-| `llm-client-kit-network` | Shared Ktor HTTP client + SSE parsing used by both providers |
+| `llm-client-kit-network` | Shared Ktor HTTP client + SSE parsing used by all providers |
 | `llm-client-kit-openai` | `OpenAIClient`, plus embeddings/files/images/audio/batches/Responses clients |
 | `llm-client-kit-anthropic` | `AnthropicClient`, plus files/batches clients, token counting, prompt caching |
+| `llm-client-kit-gemini` | `GeminiClient` (GenerateContent chat, SSE streaming, tool calling, vision, model listing) |
 | `llm-client-kit-bom` | Version-aligns all of the above |
 
 ## Usage
@@ -41,7 +44,8 @@ dependencies {
 
 ```kotlin
 val client = OpenAIClient(apiKey = "sk-...")
-// or: val client = AnthropicClient(apiKey = "sk-ant-...")
+// or: val client = AnthropicClient(apiKey = "sk-ant-...", allowBrowserAccess = false)
+// or: val client = GeminiClient(apiKey = "AIza...")
 
 val response = client.chat(
     ChatRequest(

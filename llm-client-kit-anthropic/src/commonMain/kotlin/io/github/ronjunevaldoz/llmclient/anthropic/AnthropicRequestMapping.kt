@@ -24,14 +24,7 @@ internal fun ChatRequest.toDto(stream: Boolean): AnthropicRequestDto {
     val sendTools = toolChoice != ToolChoice.None
     return AnthropicRequestDto(
         model = model,
-        messages =
-            conversation.map {
-                val content = it.toAnthropicContent()
-                AnthropicMessageDto(
-                    role = it.role.toDto(),
-                    content = if (it.cacheBreakpoint) content.withCacheControl() else content,
-                )
-            },
+        messages = conversation.toAnthropicMessages(),
         maxTokens = maxTokens ?: DEFAULT_MAX_TOKENS,
         system = systemMessage?.toSystemElement(),
         temperature = temperature,
@@ -42,6 +35,73 @@ internal fun ChatRequest.toDto(stream: Boolean): AnthropicRequestDto {
         toolChoice = if (sendTools) toolChoice?.toDto() else null,
     )
 }
+
+private fun List<LlmMessage>.toAnthropicMessages(): List<AnthropicMessageDto> =
+    buildList {
+        var index = 0
+        while (index < this@toAnthropicMessages.size) {
+            val current = this@toAnthropicMessages[index]
+            if (current.role == LlmRole.TOOL) {
+                val toolBatch = mutableListOf<LlmMessage>()
+                while (index < this@toAnthropicMessages.size && this@toAnthropicMessages[index].role == LlmRole.TOOL) {
+                    toolBatch += this@toAnthropicMessages[index]
+                    index++
+                }
+                val combined: JsonElement =
+                    buildJsonArray {
+                        toolBatch.forEach { add(it.toToolResultBlock()) }
+                    }
+                val hasCache = toolBatch.any { it.cacheBreakpoint }
+                add(
+                    AnthropicMessageDto(
+                        role = "user",
+                        content = if (hasCache) combined.withCacheControl() else combined,
+                    ),
+                )
+            } else {
+                val content = current.toAnthropicContent()
+                add(
+                    AnthropicMessageDto(
+                        role = current.role.toDto(),
+                        content = if (current.cacheBreakpoint) content.withCacheControl() else content,
+                    ),
+                )
+                index++
+            }
+        }
+    }
+
+private fun LlmMessage.toToolResultBlock(): JsonObject =
+    buildJsonObject {
+        put("type", "tool_result")
+        put("tool_use_id", toolCallId.orEmpty())
+        val parts = contentParts
+        if (!parts.isNullOrEmpty()) {
+            put("content", parts.toAnthropicParts())
+        } else {
+            put("content", content.orEmpty())
+        }
+    }
+
+private fun List<ContentPart>.toAnthropicParts(): JsonArray =
+    buildJsonArray {
+        forEach { part ->
+            add(
+                when (part) {
+                    is ContentPart.Text ->
+                        buildJsonObject {
+                            put("type", "text")
+                            put("text", part.text)
+                        }
+                    is ContentPart.Image ->
+                        buildJsonObject {
+                            put("type", "image")
+                            put("source", part.source.toAnthropicSource())
+                        }
+                },
+            )
+        }
+    }
 
 private val ephemeralCacheControl = buildJsonObject { put("type", "ephemeral") }
 
@@ -92,7 +152,7 @@ internal fun ChatRequest.toCountTokensDto(): AnthropicCountTokensRequestDto {
     val conversation = messages.filter { it.role != LlmRole.SYSTEM }
     return AnthropicCountTokensRequestDto(
         model = model,
-        messages = conversation.map { AnthropicMessageDto(role = it.role.toDto(), content = it.toAnthropicContent()) },
+        messages = conversation.toAnthropicMessages(),
         system = systemPrompt,
         tools = tools?.map { it.toDto() },
     )
@@ -114,37 +174,8 @@ internal fun LlmRole.toDto(): String =
 
 internal fun LlmMessage.toAnthropicContent(): JsonElement =
     when {
-        role == LlmRole.TOOL ->
-            buildJsonArray {
-                add(
-                    buildJsonObject {
-                        put("type", "tool_result")
-                        put("tool_use_id", toolCallId.orEmpty())
-                        put("content", content.orEmpty())
-                    },
-                )
-            }
-        !contentParts.isNullOrEmpty() -> {
-            val parts = contentParts ?: emptyList()
-            buildJsonArray {
-                parts.forEach { part ->
-                    add(
-                        when (part) {
-                            is ContentPart.Text ->
-                                buildJsonObject {
-                                    put("type", "text")
-                                    put("text", part.text)
-                                }
-                            is ContentPart.Image ->
-                                buildJsonObject {
-                                    put("type", "image")
-                                    put("source", part.source.toAnthropicSource())
-                                }
-                        },
-                    )
-                }
-            }
-        }
+        role == LlmRole.TOOL -> buildJsonArray { add(toToolResultBlock()) }
+        !contentParts.isNullOrEmpty() -> (contentParts ?: emptyList()).toAnthropicParts()
         !toolCalls.isNullOrEmpty() -> {
             val calls = toolCalls ?: emptyList()
             buildJsonArray {
