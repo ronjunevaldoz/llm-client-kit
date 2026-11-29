@@ -3,14 +3,14 @@
 A Kotlin Multiplatform client library for OpenAI, Anthropic, and Google Gemini, over each provider's
 official REST API. Targets JVM, Android, iOS (arm64 + simulator arm64), JS, and WasmJs.
 
-> Status: `0.2.0`, pre-1.0. Per SemVer, the public API may still change without a major
+> Status: `0.2.1`, pre-1.0. Per SemVer, the public API may still change without a major
 > version bump until `1.0.0` ships.
 
 ## Install
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.ronjunevaldoz:llm-client-kit-bom:0.2.0"))
+    implementation(platform("io.github.ronjunevaldoz:llm-client-kit-bom:0.2.1"))
     implementation("io.github.ronjunevaldoz:llm-client-kit-openai")
     implementation("io.github.ronjunevaldoz:llm-client-kit-anthropic")
     implementation("io.github.ronjunevaldoz:llm-client-kit-gemini")
@@ -21,9 +21,9 @@ Or without the BOM, pin each artifact's version directly:
 
 ```kotlin
 dependencies {
-    implementation("io.github.ronjunevaldoz:llm-client-kit-openai:0.2.0")
-    implementation("io.github.ronjunevaldoz:llm-client-kit-anthropic:0.2.0")
-    implementation("io.github.ronjunevaldoz:llm-client-kit-gemini:0.2.0")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-openai:0.2.1")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-anthropic:0.2.1")
+    implementation("io.github.ronjunevaldoz:llm-client-kit-gemini:0.2.1")
 }
 ```
 
