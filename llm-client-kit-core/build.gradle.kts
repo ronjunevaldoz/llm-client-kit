@@ -6,7 +6,11 @@ plugins {
 
 kotlin {
     explicitApi()
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+    }
     iosArm64()
     iosSimulatorArm64()
     js {

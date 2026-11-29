@@ -2,6 +2,7 @@ import com.vanniktech.maven.publish.SonatypeHost
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.compile.JavaCompile
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 /**
@@ -21,6 +22,10 @@ class LlmClientKitLibraryConventionPlugin : Plugin<Project> {
             pluginManager.apply("org.jetbrains.dokka")
             pluginManager.apply("org.jlleitschuh.gradle.ktlint")
             pluginManager.apply("io.gitlab.arturbosch.detekt")
+
+            tasks.withType(JavaCompile::class.java).configureEach {
+                options.release.set(11)
+            }
 
             extensions.configure(KtlintExtension::class.java) {
                 version.set("1.3.1")
